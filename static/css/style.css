@@ -1,0 +1,28 @@
+/* Layout and basic table/form styles work offline. */
+body { margin: 0; padding-left: 160px; color: #222; font-family: Arial, sans-serif; }
+.sidebar { position: fixed; inset: 0 auto 0 0; width: 160px; padding: 12px; background: #25344a; box-sizing: border-box; overflow: auto; }
+.sidebar a { display: block; padding: 4px; color: white; }
+.sidebar [aria-current] { font-weight: bold; }
+main { padding: 16px; }
+main > section, main > form, main > header { margin-bottom: 16px; }
+.skip-link { position: absolute; top: -100px; }
+.skip-link:focus { top: 0; background: white; z-index: 1; }
+.editor { max-width: 550px; }
+.field, .field > input, .field > select, .field > textarea { display: block; }
+.editor .field, .editor fieldset { margin-bottom: 10px; }
+fieldset label { display: block; }
+.filterbar, .stats { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.stat { padding: 6px; border: 1px solid #ccc; }
+.actions form { display: inline-block; margin: 2px; }
+.table-responsive { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 6px; border: 1px solid #ddd; text-align: left; }
+th { background: #f2f2f2; }
+.status-overdue, .alert-danger { color: #a12431; }
+.status-active, .status-borrowed { color: #1654a0; }
+.status-available, .status-returned, .alert-success { color: #24552c; }
+@media (max-width: 700px) {
+  body { padding-left: 0; }
+  .sidebar { position: static; width: auto; }
+  .sidebar nav a { display: inline-block; }
+}

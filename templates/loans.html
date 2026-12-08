@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import loan_table %}
+{% block title %}Loans{% endblock %}
+{% block content %}
+<header><h1>Loans</h1><a class="btn btn-primary" href="{{ url_for('loans.checkout') }}">Check out book</a></header>
+<form class="filterbar" method="get">
+  <label class="field search">Search<input class="form-control" name="q" value="{{ q }}" maxlength="255" type="search" placeholder="Book, barcode, or member"></label>
+  <label class="field">Status<select class="form-select" name="status">
+    {% for value, name in [('', 'All loans'), ('active','Active'), ('overdue','Overdue'), ('returned','Returned')] %}
+      <option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ name }}</option>
+    {% endfor %}
+  </select></label>
+  <button class="btn btn-primary">Apply</button><a class="btn btn-outline-secondary" href="{{ url_for('loans.listing') }}">Clear</a>
+</form>
+<section aria-label="Loan results">{{ loan_table(rows, csrf_token, true) }}</section>
+{% endblock %}

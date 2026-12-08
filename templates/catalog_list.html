@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import badge, label, select %}
+{% set titles = {'authors':'Authors','categories':'Categories','books':'Books','inventory':'Inventory','members':'Members'} %}
+{% block title %}{{ titles[section] }}{% endblock %}
+{% block content %}
+<header>
+  <h1>{{ titles[section] }}</h1>
+  <a class="btn btn-primary" href="{{ url_for('catalog.form', section=section) }}">{{ {'inventory':'Add copy','members':'Register member'}.get(section,'Add ' ~ spec.label|lower) }}</a>
+</header>
+<form method="get" class="filterbar">
+  <label class="field search">Search<input class="form-control" name="q" value="{{ q }}" maxlength="255" type="search" placeholder="{{ {'books':'Title, ISBN, or author','inventory':'Title or barcode','authors':'Name or nationality','members':'Name or email'}.get(section, 'Name or description') }}"></label>
+  {% if section == 'books' %}
+    {{ select('category_id', 'Category', filters.category_id, request.args.get('category_id')) }}
+    <label class="field">Sort by<select class="form-select" name="sort">
+      <option value="title">Title</option><option value="year"{% if request.args.get('sort') == 'year' %} selected{% endif %}>Publication year</option>
+    </select></label>
+  {% elif section == 'inventory' %}
+    {{ select('book_id', 'Book', filters.book_id, request.args.get('book_id')) }}
+  {% endif %}
+  {% if section in ['books','inventory'] %}
+    {% set option = 'unavailable' if section == 'books' else 'borrowed' %}
+    <label class="field">Availability<select class="form-select" name="availability">
+      <option value="">All</option><option value="available"{% if request.args.get('availability') == 'available' %} selected{% endif %}>Available</option>
+      <option value="{{ option }}"{% if request.args.get('availability') == option %} selected{% endif %}>{{ 'None available' if section == 'books' else 'Borrowed' }}</option>
+    </select></label>
+  {% endif %}
+  <button class="btn btn-primary">Apply</button><a class="btn btn-outline-secondary" href="{{ url_for('catalog.listing', section=section) }}">Clear</a>
+</form>
+<section aria-label="{{ titles[section] }} results">
+  {% if rows %}
+  <div class="table-responsive">
+    <table class="table table-bordered">
+      <thead><tr>{% for column in spec.columns %}<th scope="col">{{ label(column) }}</th>{% endfor %}<th scope="col">Actions</th></tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          {% for column in spec.columns %}
+            <td>
+            {% if column == 'status' %}{{ badge(row[column]) }}
+            {% elif column == 'title' and section == 'books' %}<a class="record-link" href="{{ url_for('catalog.detail', section=section, record_id=row[spec.key]) }}">{{ row[column] }}</a>
+            {% else %}{{ '—' if row[column] is none or row[column] == '' else row[column] }}{% endif %}
+            </td>
+          {% endfor %}
+          <td><div class="actions">
+            {% if section == 'members' %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('catalog.detail', section=section, record_id=row[spec.key]) }}">Details</a>{% endif %}
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('catalog.form', section=section, record_id=row[spec.key]) }}">Edit</a>
+            <a class="btn btn-sm btn-outline-danger" href="{{ url_for('catalog.confirm_delete', section=section, record_id=row[spec.key]) }}">Delete</a>
+          </div></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p>No records match this view.</p>{% endif %}
+</section>
+{% endblock %}

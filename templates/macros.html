@@ -1,0 +1,54 @@
+{% macro token(value) %}<input type="hidden" name="_csrf" value="{{ value }}">{% endmacro %}
+
+{% macro badge(status) %}<span class="status status-{{ status|lower }}">{{ status }}</span>{% endmacro %}
+
+{% macro label(column) %}
+  {{ {'isbn':'ISBN','book_id':'Book ID','copy_id':'Copy ID','member_id':'Member ID',
+      'total':'Total copies','available':'Available copies','books':'Books'}.get(column, column|replace('_',' ')|capitalize) }}
+{% endmacro %}
+
+{% macro select(name, caption, rows, value, required=false) %}
+  <label class="field">{{ caption }}
+    <select class="form-select" name="{{ name }}"{% if required %} required{% endif %}>
+      <option value="">{{ 'Choose ' ~ caption|lower if required else 'All' }}</option>
+      {% for row in rows %}<option value="{{ row.id }}"{% if value|string == row.id|string %} selected{% endif %}>{{ row.label }}</option>{% endfor %}
+    </select>
+  </label>
+{% endmacro %}
+
+{% macro loan_table(rows, csrf, controls=false) %}
+  {% if rows %}
+    <div class="table-responsive">
+      <table class="table table-bordered">
+        <thead><tr><th scope="col">Loan ID</th><th scope="col">Book / copy</th><th scope="col">Member</th><th scope="col">Borrowed</th><th scope="col">Due</th><th scope="col">Status</th>{% if controls %}<th scope="col">Actions</th>{% endif %}</tr></thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>{{ row.loan_id }}</td><td>{{ row.title }}<br>{{ row.barcode }}</td>
+              <td>{{ row.member }}</td><td>{{ row.borrow_date }}</td><td>{{ row.due_date }}</td><td>{{ badge(row.status) }}</td>
+              {% if controls %}
+                <td>
+                  {% if not row.is_returned %}
+                    <div class="actions">
+                      <form method="post" action="{{ url_for('loans.change', loan_id=row.loan_id, action='return') }}">{{ token(csrf) }}<button class="btn btn-sm btn-primary">Return</button></form>
+                      <form method="post" action="{{ url_for('loans.change', loan_id=row.loan_id, action='extend') }}">{{ token(csrf) }}<button class="btn btn-sm btn-outline-secondary">Extend 7 days</button></form>
+                    </div>
+                    <details>
+                      <summary>More actions</summary>
+                      <form class="actions" method="post" action="{{ url_for('loans.change', loan_id=row.loan_id, action='reschedule') }}">
+                        {{ token(csrf) }}
+                        <label class="field">New due date<input class="form-control" type="date" name="due_date" min="{{ row.borrow_date }}" value="{{ row.due_date }}" required></label>
+                        <button class="btn btn-sm btn-outline-secondary">Save date</button>
+                      </form>
+                      <a class="btn btn-sm btn-outline-danger" href="{{ url_for('loans.confirm_correction', loan_id=row.loan_id) }}">Correct erroneous loan</a>
+                    </details>
+                  {% else %}<span>—</span>{% endif %}
+                </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}<p>No loans match this view.</p>{% endif %}
+{% endmacro %}

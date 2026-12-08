@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import token %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<header><h1>{{ title }}</h1></header>
+<section class="editor">
+  <p>{{ message }}</p>
+  <form class="actions" action="{{ action }}" method="post">
+    {{ token(csrf_token) }}
+    <button class="btn btn-danger">{{ button }}</button>
+    <a class="btn btn-outline-secondary" href="{{ cancel }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import token, select %}
+{% block title %}Check out book{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/main.js') }}" defer></script>{% endblock %}
+{% block content %}
+<header><h1>Check out book</h1><a class="btn btn-outline-secondary" href="{{ url_for('loans.listing') }}">Back to loans</a></header>
+<form method="post" class="editor">
+  {{ token(csrf_token) }}
+  {% if not copies %}<p class="alert alert-warning">No physical copies are currently available.</p>{% endif %}
+  {% if not members %}<p class="alert alert-warning">Register a member before checking out a copy.</p>{% endif %}
+    {{ select('member_id', 'Member', members, values.get('member_id'), true) }}
+    {{ select('copy_id', 'Available copy', copies, values.get('copy_id'), true) }}
+    <label class="field">Borrow date<input class="form-control" type="date" name="borrow_date" value="{{ values.borrow_date }}" required></label>
+    <label class="field">Due date<input class="form-control" type="date" name="due_date" value="{{ values.due_date }}" min="{{ values.borrow_date }}" required></label>
+  <button class="btn btn-primary"{% if not members or not copies %} disabled{% endif %}>Confirm checkout</button>
+</form>
+{% endblock %}

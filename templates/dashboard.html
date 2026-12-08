@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import loan_table %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header><h1>Dashboard</h1></header>
+<section class="stats" aria-label="Library statistics">
+  {% for name, label in [('titles','Book titles'),('copies','Physical copies'),('available','Available copies'),('borrowed','Borrowed copies'),('members','Registered members'),('active','Active loans'),('overdue','Overdue loans'),('returned','Returned loans')] %}
+    <div class="stat">{{ label }}<strong>{{ totals[name] }}</strong></div>
+  {% endfor %}
+</section>
+<div class="mb-3">
+  <a class="btn btn-primary" href="{{ url_for('loans.checkout') }}">Check out book</a>
+  <a class="btn btn-outline-secondary" href="{{ url_for('catalog.form', section='books') }}">Add book</a>
+  <a class="btn btn-outline-secondary" href="{{ url_for('catalog.form', section='members') }}">Register member</a>
+  <a class="btn btn-outline-secondary" href="{{ url_for('loans.listing', status='overdue') }}">View overdue loans</a>
+</div>
+<section><h2>Recent borrowing</h2>{{ loan_table(recent, csrf_token) }}</section>
+<section><h2>Overdue loans</h2>{{ loan_table(overdue, csrf_token) }}</section>
+<section>
+  <h2>Books by category</h2>
+  <ul>
+    {% for category in categories %}
+      <li>{{ category.category_name }} ({{ category.total }})</li>
+    {% else %}
+      <li>No categories.</li>
+    {% endfor %}
+  </ul>
+</section>
+<section>
+  <h2>Most borrowed books</h2>
+  <ul>
+    {% for book in popular %}
+      <li>{{ book.title }} ({{ book.total }})</li>
+    {% else %}
+      <li>No borrowing activity.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

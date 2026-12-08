@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import badge, loan_table %}
+{% set heading = record.title if section == 'books' else record.first_name ~ ' ' ~ record.last_name %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<header><h1>{{ heading }}</h1><a class="btn btn-outline-secondary" href="{{ url_for('catalog.listing', section=section) }}">Back to list</a></header>
+{% if section == 'books' %}
+  <dl>
+    {% for name, value in [('ISBN', record.isbn), ('Authors', record.authors), ('Category',record.category_name), ('Publisher',record.publisher), ('Publication year',record.publication_year), ('Available copies',record.available ~ ' of ' ~ record.total)] %}
+      <div><dt>{{ name }}</dt><dd>{{ value }}</dd></div>
+    {% endfor %}
+  </dl>
+  <section>
+    <div><h2>Physical copies</h2><a href="{{ url_for('catalog.listing', section='inventory', book_id=record.book_id) }}">Open inventory</a></div>
+    {% if copies %}
+    <ul>{% for copy in copies %}<li><span>{{ copy.barcode }}</span>{{ badge(copy.status) }}</li>{% endfor %}</ul>
+    {% else %}<p>This book has no physical copies.</p>{% endif %}
+  </section>
+{% else %}
+  <dl>
+    {% for name, value in [('Email',record.email),('Phone',record.phone),('Joined',record.join_date),
+                            ('Active loans',history|selectattr('status','equalto','Active')|list|length),
+                            ('Overdue loans',history|selectattr('status','equalto','Overdue')|list|length),
+                            ('Returned loans',history|selectattr('status','equalto','Returned')|list|length),
+                            ('Total loans',history|length)] %}
+      <div><dt>{{ name }}</dt><dd>{{ value }}</dd></div>
+    {% endfor %}
+  </dl>
+{% endif %}
+<section><h2>Borrowing history</h2>{{ loan_table(history, csrf_token) }}</section>
+{% endblock %}
